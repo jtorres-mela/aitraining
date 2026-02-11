@@ -640,11 +640,11 @@
     </div>
 
     <div class="slide-counter-wrap" id="slideCounterWrap">
-        <div class="slide-counter" id="slideCounter">1 / 12</div>
+        <div class="slide-counter" id="slideCounter">1 / 13</div>
         <div class="slide-settings" id="slideSettings">
             <div class="slide-settings-title">Jump to slide</div>
             <div class="slide-settings-row">
-                <input type="number" id="slideJumpInput" min="1" step="1" placeholder="1-12" />
+                <input type="number" id="slideJumpInput" min="1" step="1" placeholder="1-13" />
                 <button type="button" id="slideJumpBtn">Go</button>
             </div>
             <div class="slide-settings-hint">Press Enter to jump</div>
@@ -795,20 +795,55 @@
                 <p class="subtitle">Be conversational</p>
 
                 <div class="highlight-box">
-                    <p><strong>It's a conversation, not a one-shot.</strong> Start with a draft, then refine.</p>
+                    <p><strong>It's a conversation.</strong> Don't get discouraged if the first answer misses. Use follow-up questions like building blocks to refine the response.</p>
                 </div>
 
                 <h3>Useful follow-ups</h3>
                 <ul>
                     <li>"Here is what I see now. Can you revise and change X, keep Y, and explain Z?"</li>
                     <li>"Give me two alternatives and explain the tradeoffs."</li>
-                    <li>"What did you assume? What info would make this more accurate?"</li>
+                    <li>"What info would make this more accurate? What are steps to get this info?"</li>
                 </ul>
             </div>
         </div>
 
-        <!-- Slide 7: Provide More Context -->
+        <!-- Slide 7: RICE Prompt Structure -->
         <div class="slide" data-slide="7">
+            <div class="slide-content">
+                <h1>RICE Prompt Structure</h1>
+                <p class="subtitle">Role, Instruction, Context, Examples (or Constraints)</p>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0;">
+                    <div class="highlight-box">
+                        <h3>Role</h3>
+                        <p>Tell the assistant who to be.</p>
+                        <p style="margin-top: 8px;"><em>"Act as a senior QA engineer."</em></p>
+                    </div>
+                    <div class="highlight-box">
+                        <h3>Instruction</h3>
+                        <p>Say what you want it to do.</p>
+                        <p style="margin-top: 8px;"><em>"Review this test plan and find gaps."</em></p>
+                    </div>
+                    <div class="highlight-box">
+                        <h3>Context</h3>
+                        <p>Provide the inputs it needs.</p>
+                        <p style="margin-top: 8px;"><em>"Here is the plan and recent bug list..."</em></p>
+                    </div>
+                    <div class="highlight-box">
+                        <h3>Examples / Constraints</h3>
+                        <p>Show a sample or set boundaries.</p>
+                        <p style="margin-top: 8px;"><em>"Keep it under 10 bullets."</em></p>
+                    </div>
+                </div>
+
+                <div class="success-box">
+                    <p style="text-align: center; margin: 0;"><strong>RICE makes prompts easy to scan and easy to answer.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Provide More Context -->
+        <div class="slide" data-slide="8">
             <div class="slide-content">
                 <h1>Provide More Context</h1>
                 <p class="subtitle">Content vs constraints</p>
@@ -838,8 +873,8 @@
             </div>
         </div>
 
-        <!-- Slide 8: Context Type 1 -->
-        <div class="slide" data-slide="8">
+        <!-- Slide 9: Context Type 1 -->
+        <div class="slide" data-slide="9">
             <div class="slide-content">
                 <h1>Context Type 1: Paste Text</h1>
                 <p class="subtitle">Fastest way to ground the assistant</p>
@@ -858,8 +893,8 @@ REQUEST: Identify likely cause and suggest a fix</div>
             </div>
         </div>
 
-        <!-- Slide 9: Context Type 2 -->
-        <div class="slide" data-slide="9">
+        <!-- Slide 10: Context Type 2 -->
+        <div class="slide" data-slide="10">
             <div class="slide-content">
                 <h1>Context Type 2: Visuals and Files</h1>
                 <p class="subtitle">Useful for UI issues and long documents</p>
@@ -889,8 +924,8 @@ REQUEST: Identify likely cause and suggest a fix</div>
             </div>
         </div>
 
-        <!-- Slide 10: Context Type 3 -->
-        <div class="slide" data-slide="10">
+        <!-- Slide 11: Context Type 3 -->
+        <div class="slide" data-slide="11">
             <div class="slide-content">
                 <h1>Context Type 3: Workspace-Aware AI</h1>
                 <p class="subtitle">Best for multi-file changes</p>
@@ -920,8 +955,8 @@ REQUEST: Identify likely cause and suggest a fix</div>
             </div>
         </div>
 
-        <!-- Slide 11: How to Get Started Making Something New -->
-        <div class="slide" data-slide="11">
+        <!-- Slide 12: How to Get Started Making Something New -->
+        <div class="slide" data-slide="12">
             <div class="slide-content">
                 <h1>How to Get Started Making Something New</h1>
 
@@ -965,8 +1000,8 @@ REQUEST: Identify likely cause and suggest a fix</div>
             </div>
         </div>
 
-        <!-- Slide 12: Recap / Q&A -->
-        <div class="slide" data-slide="12">
+        <!-- Slide 13: Recap / Q&A -->
+        <div class="slide" data-slide="13">
             <div class="slide-content">
                 <h1>Recap</h1>
 
@@ -1595,3 +1630,5 @@ REQUEST: Identify likely cause and suggest a fix</div>
     </script>
 </body>
 </html>
+
+
