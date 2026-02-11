@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative AI and How to Use It</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .slide.prev {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+
+        .slide-content {
+            background: rgb(255, 255, 255, 0.87);
+            border-radius: 20px;
+            padding: 45px 60px;
+            max-width: 1400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .slide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .slide-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .slide-content::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 3.75em;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 2.75em;
+            margin: 28px 0 18px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 12px;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 2.1em;
+            margin: 24px 0 14px;
+        }
+
+        h4 {
+            color: #764ba2;
+            font-size: 1.7em;
+            margin: 20px 0 12px;
+        }
+
+        p, li {
+            font-size: 1.5em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        ul, ol {
+            margin-left: 38px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 5px solid #667eea;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        .code-example {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 18px 24px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 16px 0;
+            font-size: 1.3em;
+            line-height: 1.5;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ff9800;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        .navigation {
+            display: none;
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #667eea;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            animation: fadeInOut 4s ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .slide-counter-wrap {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding-bottom: 10px;
+        }
+
+        .slide-counter {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .slide-settings {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(-6px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .slide-counter-wrap:hover .slide-settings,
+        .slide-counter-wrap:focus-within .slide-settings {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .slide-settings-title {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .slide-settings-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        .slide-settings input[type="number"] {
+            padding: 8px 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #333;
+            outline: none;
+        }
+
+        .slide-settings input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .slide-settings button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .slide-settings button:hover {
+            background: #5a6edc;
+        }
+
+        .slide-settings-hint {
+            margin-top: 8px;
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .slide-settings textarea {
+            width: 100%;
+            min-height: 80px;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #333;
+            outline: none;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .slide-settings textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .slide-settings-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .slide-settings-toggle {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .slide-settings-toggle span {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 42px;
+            height: 22px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #cbd5e1;
+            transition: 0.2s ease;
+            border-radius: 999px;
+        }
+
+        .toggle-slider:before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 2px;
+            top: 2px;
+            background: white;
+            transition: 0.2s ease;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: #667eea;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        body.image-only .slide-content {
+            opacity: 0 !important;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        body.image-only .slide::before {
+            background: rgba(0, 0, 0, 0);
+        }
+
+        .spinner-panel {
+            position: fixed;
+            right: 20px;
+            bottom: 90px;
+            display: none;
+            z-index: 1500;
+        }
+
+        .spinner-panel.active {
+            display: block;
+        }
+
+        .spinner-card {
+            background: white;
+            border-radius: 16px;
+            padding: 14px 16px 16px;
+            width: min(320px, 90vw);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .spinner-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .spinner-header h2 {
+            margin: 0;
+            font-size: 1.4em;
+            color: #333;
+            border: none;
+            padding: 0;
+        }
+
+        .spinner-close {
+            background: #e5e7eb;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .spinner-body {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .spinner-wheel-wrap {
+            position: relative;
+            width: 220px;
+            height: 220px;
+        }
+
+        .spinner-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #f1f5f9;
+            box-shadow: inset 0 0 0 2px #e2e8f0, 0 12px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: transform 3.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .spinner-pointer {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-bottom: 22px solid #ef4444;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+            z-index: 2;
+        }
+
+        .spinner-controls {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .spinner-controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .spinner-controls button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .spinner-result {
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .spinner-hint {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .spinner-fab {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            z-index: 1501;
+        }
+
+        .spinner-fab:hover {
+            background: #5a6edc;
+        }
+
+        @media (max-width: 768px) {
+            .spinner-panel {
+                right: 12px;
+                bottom: 82px;
+            }
+            .spinner-card {
+                width: min(280px, 90vw);
+            }
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin: 15px 0;
+        }
+
+        .three-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+            margin: 15px 0;
+        }
+
+        .column {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 22px;
+            border-radius: 20px;
+            font-size: 1.3em;
+            margin: 6px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.6em;
+            margin-bottom: 26px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        @media (max-width: 768px) {
+            .slide-content {
+                padding: 25px 30px;
+                max-height: 92vh;
+            }
+
+            h1 {
+                font-size: 2.5em;
+            }
+
+            h2 {
+                font-size: 2em;
+            }
+
+            h3 {
+                font-size: 1.6em;
+            }
+
+            .two-column, .three-column {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="slide-counter-wrap" id="slideCounterWrap">
+        <div class="slide-counter" id="slideCounter">1 / 12</div>
+        <div class="slide-settings" id="slideSettings">
+            <div class="slide-settings-title">Jump to slide</div>
+            <div class="slide-settings-row">
+                <input type="number" id="slideJumpInput" min="1" step="1" placeholder="1-12" />
+                <button type="button" id="slideJumpBtn">Go</button>
+            </div>
+            <div class="slide-settings-hint">Press Enter to jump</div>
+            <div class="slide-settings-toggle">
+                <span>Image-only mode</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="imageOnlyToggle" />
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="slide-settings-section">
+                <div class="slide-settings-title">Random spinner</div>
+                <textarea id="attendeeList" placeholder="One name per line or comma-separated"></textarea>
+                <div class="slide-settings-toggle">
+                    <span>Show spinner</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="spinnerToggle" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="slide-settings-hint">Use commas or new lines to separate names.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="presentation-container" id="presentationContainer">
+
+        <!-- Slide 1: Title -->
+        <div class="slide active" data-slide="1">
+            <div class="slide-content">
+                <h1>Generative AI and How to Use It</h1>
+                <p class="subtitle">A practical guide to working with AI tools</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide" data-slide="2">
+            <div class="slide-content" style="max-width: 1350px; max-height: 90vh;">
+                <h1 style="font-size: 2.8em; margin-bottom: 12px;">What We Will Cover</h1>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin: 14px 0;">
+                    <div class="highlight-box" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px;">
+                        <span class="badge" style="font-size: 1.05em; padding: 6px 12px; min-width: 36px; text-align: center;">1</span>
+                        <p style="margin: 0; font-size: 1em;"><strong>Key Terms</strong> &mdash; The language of AI</p>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px;">
+                        <span class="badge" style="font-size: 1.05em; padding: 6px 12px; min-width: 36px; text-align: center;">2</span>
+                        <p style="margin: 0; font-size: 1em;"><strong>What AI Tools Should I Use?</strong></p>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px;">
+                        <span class="badge" style="font-size: 1.05em; padding: 6px 12px; min-width: 36px; text-align: center;">3</span>
+                        <p style="margin: 0; font-size: 1em;"><strong>Tips &amp; Techniques</strong> for using AI tools effectively</p>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px;">
+                        <span class="badge" style="font-size: 1.05em; padding: 6px 12px; min-width: 36px; text-align: center;">4</span>
+                        <p style="margin: 0; font-size: 1em;"><strong>Examples:</strong> How to use AI to help with tasks</p>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px;">
+                        <span class="badge" style="font-size: 1.05em; padding: 6px 12px; min-width: 36px; text-align: center;">5</span>
+                        <p style="margin: 0; font-size: 1em;"><strong>Examples:</strong> How to get started making something new</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Icebreaker -->
+        <div class="slide" data-slide="3">
+            <div class="slide-content">
+                <h1>Let's Talk About AI</h1>
+
+                <div class="two-column" style="margin: 30px 0;">
+                    <div style="background: linear-gradient(135deg, #36c966 0%, #2dd4b4 100%); color: white; padding: 30px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: white; font-size: 1.4em; margin-bottom: 15px;">What is something about AI tools that you are <em>excited</em> about?</h3>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #e05888 0%, #f5c342 100%); color: white; padding: 30px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: white; font-size: 1.4em; margin-bottom: 15px;">What is something about AI tools that <em>worries</em> you?</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Key Terms -->
+        <div class="slide" data-slide="4">
+            <div class="slide-content">
+                <h1>Key Terms</h1>
+
+                <div style="display: flex; flex-direction: column; gap: 15px; margin: 20px 0;">
+                    <div class="highlight-box">
+                        <h3>Generative AI</h3>
+                        <p>A type of artificial intelligence that creates new, original content &mdash; including text, images, music, video, and code &mdash; by learning patterns from massive datasets.</p>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>Prompt</h3>
+                        <p>The input you give an AI tool. The quality of your prompt directly affects the quality of the output.</p>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>Hallucination</h3>
+                        <p>When a tool provides outputs that are inconsistent, incorrect, or even nonsensical. AI can sound confident while being completely wrong.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <h4>Keep in Mind</h4>
+                    <ul>
+                        <li>AI does not truly "understand" &mdash; it predicts the most likely next response</li>
+                        <li>It can struggle with your internal systems, proprietary code, and real-time information</li>
+                        <li>Always review and validate AI-generated output</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: What Tools Should I Use? -->
+        <div class="slide" data-slide="5">
+            <div class="slide-content">
+                <h1>What AI Tools Should I Use?</h1>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0;">
+                    <div style="background: linear-gradient(135deg, #5568d3 0%, #6b4199 100%); color: white; padding: 25px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: white; font-size: 1.5em; margin-bottom: 5px;">ChatGPT</h3>
+                        <p style="color: rgba(255,255,255,0.9);">Good all-purpose starting point for Q&amp;A, brainstorming, and coding help</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #d67bc7 0%, #e04a5a 100%); color: white; padding: 25px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: white; font-size: 1.5em; margin-bottom: 5px;">Claude</h3>
+                        <p style="color: rgba(255,255,255,0.9);">Strong for detailed explanations, long-form writing, analysis, and code review</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #3d9ae3 0%, #00d4e0 100%); color: white; padding: 25px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: white; font-size: 1.5em; margin-bottom: 5px;">Gemini</h3>
+                        <p style="color: rgba(255,255,255,0.9);">General assistant tasks, especially useful in the Google ecosystem</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #36c966 0%, #2dd4b4 100%); color: white; padding: 25px; border-radius: 15px; text-align: center;">
+                        <h3 style="color: white; font-size: 1.5em; margin-bottom: 5px;">Copilot</h3>
+                        <p style="color: rgba(255,255,255,0.9);">IDE-integrated coding assistance, best when working directly in code</p>
+                    </div>
+                </div>
+
+                <div class="success-box">
+                    <p style="text-align: center; margin: 0;"><strong>Pick the tool that best matches your workflow. Try a few and see what clicks.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Techniques for Better Prompts -->
+        <div class="slide" data-slide="6">
+            <div class="slide-content">
+                <h1>Techniques for Better Prompts</h1>
+                <p class="subtitle">Be conversational</p>
+
+                <div class="highlight-box">
+                    <p><strong>It's a conversation, not a one-shot.</strong> Start with a draft, then refine.</p>
+                </div>
+
+                <h3>Useful follow-ups</h3>
+                <ul>
+                    <li>"Here is what I see now. Can you revise and change X, keep Y, and explain Z?"</li>
+                    <li>"Give me two alternatives and explain the tradeoffs."</li>
+                    <li>"What did you assume? What info would make this more accurate?"</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 7: Provide More Context -->
+        <div class="slide" data-slide="7">
+            <div class="slide-content">
+                <h1>Provide More Context</h1>
+                <p class="subtitle">Content vs constraints</p>
+
+                <div class="two-column" style="margin: 20px 0;">
+                    <div class="column">
+                        <h3>Content (what you have)</h3>
+                        <ul>
+                            <li>Code, errors, logs, drafts</li>
+                            <li>Screenshots or diagrams</li>
+                            <li>Data samples or files</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>Constraints (rules)</h3>
+                        <ul>
+                            <li>Language, version, tools</li>
+                            <li>Format, length, style</li>
+                            <li>Do nots, deadlines, performance</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <p style="text-align: center; margin: 0;"><strong>Best prompts include both content and constraints.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Context Type 1 -->
+        <div class="slide" data-slide="8">
+            <div class="slide-content">
+                <h1>Context Type 1: Paste Text</h1>
+                <p class="subtitle">Fastest way to ground the assistant</p>
+
+                <div class="highlight-box">
+                    <ul>
+                        <li>Paste error messages and stack traces</li>
+                        <li>Paste small code snippets or configs</li>
+                        <li>Include expected vs actual behavior</li>
+                    </ul>
+                </div>
+
+                <div class="code-example">ERROR: ModuleNotFoundError: requests
+CONTEXT: Python 3.11, works locally but fails in CI
+REQUEST: Identify likely cause and suggest a fix</div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Context Type 2 -->
+        <div class="slide" data-slide="9">
+            <div class="slide-content">
+                <h1>Context Type 2: Visuals and Files</h1>
+                <p class="subtitle">Useful for UI issues and long documents</p>
+
+                <div class="two-column" style="margin: 20px 0;">
+                    <div class="column">
+                        <h3>Screenshots</h3>
+                        <ul>
+                            <li>Show UI issues or layout problems</li>
+                            <li>Highlight the area you want fixed</li>
+                            <li>Describe expected vs actual</li>
+                        </ul>
+                    </div>
+                    <div class="column">
+                        <h3>File uploads</h3>
+                        <ul>
+                            <li>PDFs, docs, spreadsheets</li>
+                            <li>Ask for summary or extraction</li>
+                            <li>Great for specs and notes</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <p style="text-align: center; margin: 0;"><strong>Always say what you want the AI to do with the image or file.</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Context Type 3 -->
+        <div class="slide" data-slide="10">
+            <div class="slide-content">
+                <h1>Context Type 3: Workspace-Aware AI</h1>
+                <p class="subtitle">Best for multi-file changes</p>
+
+                <div class="highlight-box">
+                    <p style="font-size: 1.1em;">Workspace-aware tools can find code context and make updates quickly. They are available as IDE extensions or CLI tools.</p>
+                </div>
+
+                <div class="two-column" style="margin: 20px 0;">
+                    <div>
+                        <h3>Good for</h3>
+                        <ul>
+                            <li>Refactors across many files</li>
+                            <li>Features that touch multiple areas</li>
+                            <li>Fixes that require full context</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>How to use</h3>
+                        <ul>
+                            <li>State goal and constraints</li>
+                            <li>Ask for a plan and diffs</li>
+                            <li>Run tests and review</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: How to Get Started Making Something New -->
+        <div class="slide" data-slide="11">
+            <div class="slide-content">
+                <h1>How to Get Started Making Something New</h1>
+
+                <div style="display: flex; flex-direction: column; gap: 15px; margin: 20px 0;">
+                    <div class="highlight-box" style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span class="badge" style="flex-shrink: 0;">1</span>
+                        <div>
+                            <h4 style="margin-top: 0;">Identify the Problem</h4>
+                            <p style="margin: 0;">What are you trying to solve? Write it down in plain language. This becomes your first prompt.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span class="badge" style="flex-shrink: 0;">2</span>
+                        <div>
+                            <h4 style="margin-top: 0;">Set Goals</h4>
+                            <p style="margin: 0;">Define what "done" looks like. Clear goals lead to clear prompts and better AI output.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span class="badge" style="flex-shrink: 0;">3</span>
+                        <div>
+                            <h4 style="margin-top: 0;">Break It Down</h4>
+                            <p style="margin: 0;">Split the problem into bite-sized tasks. Tackle them one step at a time &mdash; AI works best with focused requests.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span class="badge" style="flex-shrink: 0;">4</span>
+                        <div>
+                            <h4 style="margin-top: 0;">Take Some Time to Learn</h4>
+                            <p style="margin: 0;">Don't fear what you don't know. Use AI as a learning partner &mdash; ask it to explain concepts along the way.</p>
+                        </div>
+                    </div>
+                    <div class="highlight-box" style="display: flex; align-items: flex-start; gap: 15px;">
+                        <span class="badge" style="flex-shrink: 0;">5</span>
+                        <div>
+                            <h4 style="margin-top: 0;">Be Open to Team Feedback</h4>
+                            <p style="margin: 0;">Ask for help and advice from others. Taking a break can reset your thinking and help you see new approaches.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Recap / Q&A -->
+        <div class="slide" data-slide="12">
+            <div class="slide-content">
+                <h1>Recap</h1>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 15px; margin: 20px 0;">
+                    <ol style="font-size: 1.1em; line-height: 1.8; color: white;">
+                        <li style="color: white;"><strong>Be specific</strong> &mdash; vague prompts get vague results</li>
+                        <li style="color: white;"><strong>Give context</strong> &mdash; the more relevant information, the better the output</li>
+                        <li style="color: white;"><strong>Iterate</strong> &mdash; refine and improve through conversation</li>
+                        <li style="color: white;"><strong>Use the right method</strong> &mdash; text, screenshots, files, or workspace access</li>
+                        <li style="color: white;"><strong>Always validate</strong> &mdash; review AI output before using it</li>
+                    </ol>
+                </div>
+
+                <div style="text-align: center; margin-top: 25px;">
+                    <h3 style="color: #667eea;">Questions?</h3>
+                    <p style="font-size: 1.1em;">The best way to learn is by doing. Don't be afraid to experiment!</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="spinner-panel" id="spinnerPanel" aria-hidden="true">
+        <div class="spinner-card">
+            <div class="spinner-header">
+                <h2>Class Picker</h2>
+                <button type="button" class="spinner-close" id="spinnerClose">Close</button>
+            </div>
+            <div class="spinner-body">
+                <div class="spinner-wheel-wrap">
+                    <div class="spinner-pointer"></div>
+                    <div class="spinner-wheel" id="spinnerWheel">
+                        <canvas id="spinnerCanvas" width="220" height="220"></canvas>
+                    </div>
+                </div>
+                <div class="spinner-controls">
+                    <button type="button" id="spinButton">Spin</button>
+                    <div class="spinner-result" id="spinnerResult">Winner: -</div>
+                    <div class="spinner-hint" id="spinnerHint">Add names in the settings panel to enable.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="spinner-fab" id="spinnerFab" aria-label="Toggle spinner">Spin</button>
+
+    <div class="keyboard-hint">Use arrow keys or spacebar to navigate</div>
+
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script>
+        // Background images for slides
+        const backgroundImages = [
+            'assets/image1.jpg',
+            'assets/image2.jpg',
+            'assets/image3.jpg',
+            'assets/image4.jpg',
+            'assets/image5.jpg',
+            'assets/image6.jpg',
+            'assets/image7.jpg',
+            'assets/image8.jpg',
+            'assets/image9.jpg',
+            'assets/image10.jpg',
+            'assets/image11.jpg',
+            'assets/image12.jpg'
+        ];
+
+        let currentSlide = 1;
+        const totalSlides = document.querySelectorAll('.slide').length;
+        const slideJumpInput = document.getElementById('slideJumpInput');
+        const slideJumpBtn = document.getElementById('slideJumpBtn');
+        const imageOnlyToggle = document.getElementById('imageOnlyToggle');
+        const spinnerToggle = document.getElementById('spinnerToggle');
+        const spinnerPanel = document.getElementById('spinnerPanel');
+        const spinnerClose = document.getElementById('spinnerClose');
+        const spinnerFab = document.getElementById('spinnerFab');
+        const attendeeList = document.getElementById('attendeeList');
+        const spinnerWheel = document.getElementById('spinnerWheel');
+        const spinnerCanvas = document.getElementById('spinnerCanvas');
+        const spinButton = document.getElementById('spinButton');
+        const spinnerResult = document.getElementById('spinnerResult');
+        const spinnerHint = document.getElementById('spinnerHint');
+
+        const SPIN_TRANSITION = 'transform 3.2s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        const SNAP_TRANSITION = 'transform 0.35s ease';
+        let attendees = [];
+        let currentRotation = 0;
+        let isSpinning = false;
+        let dragState = null;
+
+        if (slideJumpInput) {
+            slideJumpInput.max = totalSlides;
+            slideJumpInput.placeholder = `1-${totalSlides}`;
+        }
+
+        // Set background images for each slide
+        document.querySelectorAll('.slide').forEach((slide, index) => {
+            const bgIndex = index % backgroundImages.length;
+            slide.style.backgroundImage = `url('${backgroundImages[bgIndex]}')`;
+        });
+
+        function updateSlide() {
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.classList.remove('active', 'prev');
+            });
+
+            document.querySelectorAll('.slide').forEach(slide => {
+                const slideNum = parseInt(slide.dataset.slide);
+                if (slideNum === currentSlide) {
+                    slide.classList.add('active');
+                } else if (slideNum < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            document.getElementById('slideCounter').textContent = `${currentSlide} / ${totalSlides}`;
+
+            const progress = (currentSlide / totalSlides) * 100;
+            gsap.to('#progressFill', {
+                width: progress + '%',
+                duration: 0.5,
+                ease: 'power2.out'
+            });
+
+            animateSlideContent();
+        }
+
+        function animateSlideContent() {
+            const activeSlide = document.querySelector('.slide.active .slide-content');
+            if (!activeSlide) return;
+
+            gsap.set(activeSlide.querySelectorAll('h1, h2, h3, h4, p, li, .highlight-box, .success-box, .warning-box, .code-example, .column, .badge, [style*="linear-gradient"]'), {
+                opacity: 0,
+                y: 20
+            });
+
+            gsap.to(activeSlide.querySelector('h1'), {
+                opacity: 1,
+                y: 0,
+                duration: 0.6,
+                ease: 'power2.out'
+            });
+
+            const h2 = activeSlide.querySelector('h2');
+            if (h2) {
+                gsap.to(h2, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                    delay: 0.1,
+                    ease: 'power2.out'
+                });
+            }
+
+            const subtitle = activeSlide.querySelector('.subtitle');
+            if (subtitle) {
+                gsap.to(subtitle, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.5,
+                    delay: 0.15,
+                    ease: 'power2.out'
+                });
+            }
+
+            const boxes = activeSlide.querySelectorAll('.highlight-box, .success-box, .warning-box, .code-example');
+            gsap.to(boxes, {
+                opacity: 1,
+                y: 0,
+                duration: 0.5,
+                stagger: 0.1,
+                delay: 0.2,
+                ease: 'power2.out'
+            });
+
+            const boxContent = activeSlide.querySelectorAll('.highlight-box h3, .highlight-box h4, .highlight-box p, .highlight-box ul, .highlight-box li, .success-box p, .success-box ul, .success-box li, .warning-box p, .warning-box h3, .warning-box h4, .warning-box li, .code-example *');
+            gsap.to(boxContent, {
+                opacity: 1,
+                y: 0,
+                duration: 0.4,
+                stagger: 0.03,
+                delay: 0.3,
+                ease: 'power2.out'
+            });
+
+            const listItems = activeSlide.querySelectorAll('ul > li, ol > li');
+            gsap.to(listItems, {
+                opacity: 1,
+                y: 0,
+                duration: 0.4,
+                stagger: 0.08,
+                delay: 0.3,
+                ease: 'power2.out'
+            });
+
+            const gradientCards = activeSlide.querySelectorAll('[style*="linear-gradient"]');
+            gsap.set(gradientCards, { scale: 0.95 });
+            gsap.to(gradientCards, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.5,
+                stagger: 0.08,
+                delay: 0.3,
+                ease: 'back.out(1.2)'
+            });
+
+            const cardContent = activeSlide.querySelectorAll('[style*="linear-gradient"] h3, [style*="linear-gradient"] h4, [style*="linear-gradient"] p');
+            gsap.to(cardContent, {
+                opacity: 1,
+                y: 0,
+                duration: 0.4,
+                stagger: 0.05,
+                delay: 0.4,
+                ease: 'power2.out'
+            });
+
+            const columns = activeSlide.querySelectorAll('.column');
+            gsap.to(columns, {
+                opacity: 1,
+                y: 0,
+                duration: 0.5,
+                stagger: 0.12,
+                delay: 0.25,
+                ease: 'power2.out'
+            });
+
+            const columnContent = activeSlide.querySelectorAll('.column h4, .column p, .column ul, .column li');
+            gsap.to(columnContent, {
+                opacity: 1,
+                y: 0,
+                duration: 0.4,
+                stagger: 0.03,
+                delay: 0.35,
+                ease: 'power2.out'
+            });
+
+            const badges = activeSlide.querySelectorAll('.badge');
+            gsap.set(badges, { scale: 0.9 });
+            gsap.to(badges, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.4,
+                stagger: 0.08,
+                delay: 0.35,
+                ease: 'back.out(1.5)'
+            });
+
+            const otherElements = activeSlide.querySelectorAll('h3:not([style*="linear-gradient"] h3), h4:not([style*="linear-gradient"] h4), p:not(.subtitle):not([style*="linear-gradient"] p):not(li p):not(.highlight-box p):not(.success-box p):not(.warning-box p)');
+            gsap.to(otherElements, {
+                opacity: 1,
+                y: 0,
+                duration: 0.4,
+                stagger: 0.06,
+                delay: 0.2,
+                ease: 'power2.out'
+            });
+        }
+
+        function changeSlide(direction) {
+            const newSlide = currentSlide + direction;
+            if (newSlide >= 1 && newSlide <= totalSlides) {
+                currentSlide = newSlide;
+                updateSlide();
+            }
+        }
+
+        function jumpToSlide() {
+            if (!slideJumpInput) return;
+            const target = parseInt(slideJumpInput.value, 10);
+            if (Number.isNaN(target)) return;
+            const clamped = Math.min(Math.max(target, 1), totalSlides);
+            if (clamped !== currentSlide) {
+                currentSlide = clamped;
+                updateSlide();
+            }
+            slideJumpInput.value = '';
+        }
+
+        function setImageOnlyMode(enabled) {
+            document.body.classList.toggle('image-only', enabled);
+        }
+
+        function parseAttendees(raw) {
+            if (!raw) return [];
+            return raw
+                .split(/[\n,]/)
+                .map(name => name.trim())
+                .filter(Boolean);
+        }
+
+        function truncateLabel(text, maxLen) {
+            if (text.length <= maxLen) return text;
+            return text.slice(0, Math.max(0, maxLen - 3)) + '...';
+        }
+
+        function normalizeRotation(deg) {
+            return ((deg % 360) + 360) % 360;
+        }
+
+        function formatCompactLabel(name) {
+            const clean = name.trim();
+            if (!clean) return '';
+            const parts = clean.split(/\s+/);
+            if (parts.length === 1) {
+                if (clean.length <= 8) return clean;
+                return clean.slice(0, 7) + '.';
+            }
+            const first = parts[0];
+            const last = parts[parts.length - 1];
+            const firstShort = first.length > 8 ? first.slice(0, 7) + '.' : first;
+            const initial = last.charAt(0).toUpperCase();
+            return `${firstShort} ${initial}.`;
+        }
+
+        function getWinnerIndexFromRotation(rotationDeg) {
+            if (attendees.length === 0) return -1;
+            const segAngle = 360 / attendees.length;
+            const normalized = normalizeRotation(-rotationDeg);
+            return Math.floor(normalized / segAngle) % attendees.length;
+        }
+
+        function drawWheel(rotationDeg = 0) {
+            if (!spinnerCanvas) return;
+            const ctx = spinnerCanvas.getContext('2d');
+            if (!ctx) return;
+
+            const size = spinnerCanvas.width;
+            const radius = size / 2;
+            ctx.clearRect(0, 0, size, size);
+
+            ctx.save();
+            ctx.translate(radius, radius);
+
+            const count = attendees.length;
+            if (count === 0) {
+                ctx.fillStyle = '#e5e7eb';
+                ctx.beginPath();
+                ctx.arc(0, 0, radius - 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#374151';
+                ctx.font = '16px Segoe UI, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Add names', 0, 6);
+                ctx.restore();
+                return;
+            }
+
+            const colors = ['#c7d2fe', '#fecdd3', '#bbf7d0', '#bae6fd', '#fde68a', '#ddd6fe', '#fecaca', '#a7f3d0'];
+            const segAngle = (Math.PI * 2) / count;
+            const rotationRad = (rotationDeg * Math.PI) / 180;
+            const compactLabels = count > 12;
+            const sizeDivisor = compactLabels ? 7.2 : 5;
+            const fontSize = Math.max(9, Math.min(16, (segAngle * radius) / sizeDivisor));
+            const radiusText = radius * (compactLabels ? 0.53 : count > 8 ? 0.6 : 0.65);
+            const maxChars = compactLabels ? 12 : Math.max(6, Math.min(18, Math.floor(22 - count / 2)));
+
+            for (let i = 0; i < count; i += 1) {
+                const start = -Math.PI / 2 + i * segAngle;
+                const end = start + segAngle;
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius - 6, start, end);
+                ctx.closePath();
+                ctx.fill();
+
+                const midAngle = start + segAngle / 2;
+                const x = Math.cos(midAngle) * radiusText;
+                const y = Math.sin(midAngle) * radiusText;
+                ctx.save();
+                ctx.translate(x, y);
+                const twoPi = Math.PI * 2;
+                let screenTextAngle = midAngle + Math.PI / 2 + rotationRad;
+                screenTextAngle = ((screenTextAngle % twoPi) + twoPi) % twoPi;
+                if (screenTextAngle > Math.PI / 2 && screenTextAngle < Math.PI * 1.5) {
+                    screenTextAngle += Math.PI;
+                }
+                const textAngle = screenTextAngle - rotationRad;
+                ctx.rotate(textAngle);
+                ctx.fillStyle = '#1f2937';
+                ctx.font = `${fontSize}px Segoe UI, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const maxChars = Math.max(6, Math.min(18, Math.floor(22 - count / 2)));
+                const baseLabel = compactLabels ? formatCompactLabel(attendees[i]) : attendees[i];
+                const label = truncateLabel(baseLabel, maxChars) || attendees[i].charAt(0);
+                ctx.fillText(label, 0, 0);
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        function updateSpinnerState(resetResult) {
+            const hasNames = attendees.length > 0;
+            if (spinButton) {
+                spinButton.disabled = !hasNames || isSpinning;
+            }
+            if (spinnerResult && resetResult) {
+                spinnerResult.textContent = 'Winner: -';
+            }
+            if (spinnerHint) {
+                spinnerHint.textContent = hasNames
+                    ? `Loaded ${attendees.length} name(s).${attendees.length > 12 ? ' Compact labels enabled.' : ''} Drag the wheel to adjust.`
+                    : 'Add names in the settings panel to enable.';
+            }
+        }
+
+        function updateAttendeesFromInput() {
+            attendees = attendeeList ? parseAttendees(attendeeList.value) : [];
+            isSpinning = false;
+            currentRotation = 0;
+            if (spinnerWheel) {
+                spinnerWheel.style.transition = SPIN_TRANSITION;
+                spinnerWheel.style.transform = 'rotate(0deg)';
+            }
+            drawWheel(currentRotation);
+            updateSpinnerState(true);
+        }
+
+        function updateResultFromRotation() {
+            const idx = getWinnerIndexFromRotation(currentRotation);
+            if (spinnerResult) {
+                spinnerResult.textContent = idx >= 0 ? `Winner: ${attendees[idx]}` : 'Winner: -';
+            }
+        }
+
+        function setSpinnerVisible(show) {
+            if (!spinnerPanel) return;
+            spinnerPanel.classList.toggle('active', show);
+            spinnerPanel.setAttribute('aria-hidden', show ? 'false' : 'true');
+            if (spinnerToggle) {
+                spinnerToggle.checked = show;
+            }
+        }
+
+        function spinWheel() {
+            if (isSpinning || attendees.length === 0 || !spinnerWheel) return;
+            isSpinning = true;
+            updateSpinnerState(false);
+
+            const count = attendees.length;
+            const segAngle = 360 / count;
+            const winnerIndex = Math.floor(Math.random() * count);
+            const desiredRotation = -1 * (winnerIndex + 0.5) * segAngle;
+            const currentMod = ((currentRotation % 360) + 360) % 360;
+            const desiredMod = ((desiredRotation % 360) + 360) % 360;
+            const delta = desiredMod - currentMod;
+            const spins = 4 + Math.floor(Math.random() * 3);
+            const targetRotation = currentRotation + spins * 360 + delta;
+
+            spinnerWheel.style.transition = SPIN_TRANSITION;
+            spinnerWheel.style.transform = `rotate(${targetRotation}deg)`;
+            currentRotation = targetRotation;
+
+            window.setTimeout(() => {
+                isSpinning = false;
+                if (spinnerResult) {
+                    spinnerResult.textContent = `Winner: ${attendees[winnerIndex]}`;
+                }
+                if (spinnerHint) {
+                    spinnerHint.textContent = 'Click Spin again or drag to adjust.';
+                }
+                drawWheel(currentRotation);
+                updateSpinnerState(false);
+            }, 3300);
+        }
+
+        function snapToNearestSegment() {
+            if (!spinnerWheel || attendees.length === 0) return;
+            const segAngle = 360 / attendees.length;
+            const idx = getWinnerIndexFromRotation(currentRotation);
+            const desired = -1 * (idx + 0.5) * segAngle;
+            const currentMod = normalizeRotation(currentRotation);
+            const desiredMod = normalizeRotation(desired);
+            let delta = desiredMod - currentMod;
+            if (delta > 180) delta -= 360;
+            if (delta < -180) delta += 360;
+            currentRotation += delta;
+            spinnerWheel.style.transition = SNAP_TRANSITION;
+            spinnerWheel.style.transform = `rotate(${currentRotation}deg)`;
+            window.setTimeout(() => {
+                if (spinnerWheel) {
+                    spinnerWheel.style.transition = SPIN_TRANSITION;
+                }
+                drawWheel(currentRotation);
+            }, 400);
+            updateResultFromRotation();
+        }
+
+        function getPointerAngle(event) {
+            if (!spinnerWheel) return 0;
+            const rect = spinnerWheel.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            return Math.atan2(event.clientY - centerY, event.clientX - centerX);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const spinnerActive = spinnerPanel && spinnerPanel.classList.contains('active');
+            if (spinnerActive) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setSpinnerVisible(false);
+                }
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                changeSlide(-1);
+            }
+        });
+
+        if (slideJumpBtn) {
+            slideJumpBtn.addEventListener('click', jumpToSlide);
+        }
+
+        if (slideJumpInput) {
+            slideJumpInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    jumpToSlide();
+                }
+            });
+        }
+
+        if (imageOnlyToggle) {
+            imageOnlyToggle.addEventListener('change', () => {
+                setImageOnlyMode(imageOnlyToggle.checked);
+            });
+        }
+
+        if (attendeeList) {
+            attendeeList.addEventListener('input', updateAttendeesFromInput);
+        }
+
+        if (spinnerToggle) {
+            spinnerToggle.addEventListener('change', () => {
+                setSpinnerVisible(spinnerToggle.checked);
+            });
+        }
+
+        if (spinnerClose) {
+            spinnerClose.addEventListener('click', () => {
+                setSpinnerVisible(false);
+            });
+        }
+
+        if (spinnerFab) {
+            spinnerFab.addEventListener('click', () => {
+                if (!spinnerPanel) return;
+                setSpinnerVisible(!spinnerPanel.classList.contains('active'));
+            });
+        }
+
+        if (spinButton) {
+            spinButton.addEventListener('click', spinWheel);
+        }
+
+        if (spinnerWheel) {
+            spinnerWheel.addEventListener('pointerdown', (e) => {
+                if (isSpinning || attendees.length === 0) return;
+                dragState = {
+                    startAngle: getPointerAngle(e),
+                    startRotation: currentRotation
+                };
+                spinnerWheel.setPointerCapture(e.pointerId);
+                spinnerWheel.style.transition = 'none';
+            });
+
+            spinnerWheel.addEventListener('pointermove', (e) => {
+                if (!dragState || !spinnerWheel) return;
+                const currentAngle = getPointerAngle(e);
+                const deltaRad = currentAngle - dragState.startAngle;
+                currentRotation = dragState.startRotation + (deltaRad * 180) / Math.PI;
+                spinnerWheel.style.transform = `rotate(${currentRotation}deg)`;
+                updateResultFromRotation();
+            });
+
+            const endDrag = (e) => {
+                if (!dragState || !spinnerWheel) return;
+                spinnerWheel.releasePointerCapture(e.pointerId);
+                dragState = null;
+                snapToNearestSegment();
+            };
+
+            spinnerWheel.addEventListener('pointerup', endDrag);
+            spinnerWheel.addEventListener('pointercancel', endDrag);
+            spinnerWheel.addEventListener('pointerleave', (e) => {
+                if (dragState) {
+                    endDrag(e);
+                }
+            });
+        }
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                changeSlide(1);
+            }
+            if (touchEndX > touchStartX + 50) {
+                changeSlide(-1);
+            }
+        }
+
+        updateSlide();
+        updateAttendeesFromInput();
+        gsap.delayedCall(0.1, animateSlideContent);
+    </script>
+</body>
+</html>
